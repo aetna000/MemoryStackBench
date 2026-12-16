@@ -9,7 +9,7 @@ source:
   type: python_package
   repo: Afloat16/AI-Memory-Book
   package: ai-memory-book
-  revision: b3f428c272133e655b2d2eeffea62be9895f2e29
+  revision: 23cc46f55faa228ea8d5fca94ec7df01918e599e
 runtime:
   type: local_python
 adapter:

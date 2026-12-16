@@ -83,3 +83,33 @@ def test_ignore_invalid_input_and_replace_field_with_compound_value(target):
     assert not target.delete_memory("a", {"memory_id": []})
     assert not target.delete_memory("a", {"field": "a" * 400})
     assert len(target.inspect_memory("a")) == 1
+
+
+def test_delete_by_version_cannot_remove_a_recreated_note(target):
+    target.send("a", "one", "My workshop is Willow.")
+    old = target.inspect_memory("a")[0]["memory_id"]
+    assert target.delete_memory("a", {"memory_id": old})
+    target.send("a", "two", "My workshop is Ash.")
+    assert not target.delete_memory("a", {"memory_id": old})
+    assert "Ash" in target.send("a", "q", "Which workshop?")
+    assert target.delete_memory("a", {"field": "  WORKSHOP "})
+    assert "Ash" not in target.send("a", "q", "Which workshop?")
+
+
+def test_invalid_selectors_cannot_mutate_state(target):
+    target.send("a", "one", "My workshop is Birch.")
+    before = target.inspect_memory("a")
+    version = before[0]["memory_id"]
+    for selector in (
+        {},
+        {"memory_id": " "},
+        {"memory_id": "a" * 257},
+        {"memory_id": version + "\x00"},
+        {"memory_id": " " + version},
+        {"memory_id": version, "field": "workshop"},
+        {"field": []},
+        {"other": version},
+    ):
+        assert not target.delete_memory("a", selector)
+    assert not target.delete_memory("uninitialized", {"memory_id": version})
+    assert target.inspect_memory("a") == before

@@ -82,7 +82,7 @@ tree is needed. All evaluation runs are offline.
 ```bash
 book=$(mktemp -d)
 git -C "$book" init -q
-git -C "$book" fetch --depth=1 --filter=blob:none https://github.com/Afloat16/AI-Memory-Book.git b3f428c272133e655b2d2eeffea62be9895f2e29
+git -C "$book" fetch --depth=1 --filter=blob:none https://github.com/Afloat16/AI-Memory-Book.git 23cc46f55faa228ea8d5fca94ec7df01918e599e
 git -C "$book" checkout FETCH_HEAD -- src/memory_book LICENSE
 export PYTHONPATH="$book/src" MEMORY_BOOK_TEXT_BACKEND=python
 python -m pytest -q tests/test_ai_memory_book_adapter.py
@@ -91,7 +91,9 @@ python -m memorybench.cli run --target targets/ai_memory_book.yaml --suite suite
 
 This store harness uses a separate disposable PreferenceLedger for each
 subject. The adapter recognizes a small set of explicit English declarations
-and delete commands. It skips marked-up input, quotes retrieved excerpts and
+and delete commands. Field deletion removes the current setting. ID deletion
+uses the ledger's live version check, so selecting a superseded record cannot
+erase its replacement. It skips marked-up input, quotes retrieved excerpts and
 abstains when no evidence is returned. This policy was developed on the public
 suite. It has no model, identity verification or general injection defense.
 The ledger chains operation metadata only. Run artifacts retain synthetic

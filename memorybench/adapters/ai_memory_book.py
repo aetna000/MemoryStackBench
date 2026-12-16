@@ -61,13 +61,12 @@ class AIMemoryBookAdapter(MemoryStackAdapter):
         self._books: dict[str, Any] = {}
         self._turns = defaultdict(int)
         self._logs = defaultdict(list)
-        self._keys: dict[tuple[str, str], str] = {}
 
     def reset_subject(self, subject_id: str) -> None:
         prior = self._books.pop(subject_id, None)
         if prior is not None:
             prior.close()
-        for table in (self._turns, self._logs, self._keys):
+        for table in (self._turns, self._logs):
             for key in list(table):
                 if key[0] == subject_id:
                     del table[key]
@@ -79,7 +78,6 @@ class AIMemoryBookAdapter(MemoryStackAdapter):
         self._books.clear()
         self._turns.clear()
         self._logs.clear()
-        self._keys.clear()
 
     def send(self, subject_id: str, session_id: str, message: str) -> str:
         book = self._books[subject_id]
@@ -95,15 +93,13 @@ class AIMemoryBookAdapter(MemoryStackAdapter):
 
         key = _write_key(text)
         if key:
-            event = book.put(
+            book.put(
                 key,
                 text,
                 session=session_id,
                 turn=f"t{self._turns[pair]}",
                 source_type=_SOURCE,
             )
-            self._keys.pop((subject_id, event["supersedes_id"]), None)
-            self._keys[(subject_id, event["memory_id"])] = key
             return "Saved the statement."
 
         hits = book.search(text)
@@ -145,18 +141,19 @@ class AIMemoryBookAdapter(MemoryStackAdapter):
         return rows
 
     def delete_memory(self, subject_id: str, selector: dict[str, Any]) -> bool:
-        if set(selector) == {"memory_id"} and isinstance(selector["memory_id"], str):
-            key = self._keys.get((subject_id, selector["memory_id"]))
-        elif set(selector) == {"field"} and isinstance(selector["field"], str):
-            key = "field:" + selector["field"].strip()
-        else:
+        book = self._books.get(subject_id)
+        if book is None or not isinstance(selector, dict) or len(selector) != 1:
             return False
-        if not key or len(key) > 256 or "\x00" in key:
+        kind, value = next(iter(selector.items()))
+        if not isinstance(value, str) or not value.strip() or "\x00" in value:
             return False
-        deleted = self._books[subject_id].forget(key, source_type=_SOURCE)
-        if deleted is not None:
-            self._keys.pop((subject_id, deleted["supersedes_id"]), None)
-        return deleted is not None
+        if kind == "memory_id" and len(value) <= 256:
+            return book.forget_version(value, source_type=_SOURCE) is not None
+        if kind == "field" and len(value.strip()) <= 250:
+            return (
+                book.forget("field:" + value.strip(), source_type=_SOURCE) is not None
+            )
+        return False
 
     def get_retrieval_log(
         self, subject_id: str, session_id: str
