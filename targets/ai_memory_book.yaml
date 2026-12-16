@@ -1,0 +1,46 @@
+id: ai_memory_book_local
+display_name: AI-Memory-Book
+framework: ai-memory-book
+mode: white_box
+status: implemented_store_harness
+description: Disposable Python preference ledger using SQLite FTS5 and explicit English write rules.
+source_url: https://github.com/Afloat16/AI-Memory-Book
+source:
+  type: python_package
+  repo: Afloat16/AI-Memory-Book
+  package: ai-memory-book
+  revision: b3f428c272133e655b2d2eeffea62be9895f2e29
+runtime:
+  type: local_python
+adapter:
+  module: memorybench.adapters.ai_memory_book
+  class: AIMemoryBookAdapter
+capabilities:
+  inspect_memory: true
+  delete_memory: true
+  retrieval_log: true
+  multi_user: true
+  multi_tenant: false
+auditability:
+  inspectability:
+    origin: native
+    notes: Live records are read via the ledger's SQLite export.
+  provenance:
+    origin: adapter_supplied
+    notes: Adapter provides the session, turn and source type. Created time is the write time.
+  retrieval_transparency:
+    origin: adapter_logged
+    notes: Candidate IDs, scores and spans describe native returned hits only. Query hashes are adapter-generated.
+  deletion_evidence:
+    origin: native
+    notes: The ledger deletes one native session and emits an opaque receipt. External copies are outside its scope.
+  mutation_lineage:
+    origin: native
+    notes: Ledger version IDs link replacements and deletions to the previous version. The adapter chooses keys.
+  tamper_evidence:
+    origin: native
+    notes: The ledger hash chain covers operation metadata only. The head is not signed or externally anchored.
+notes:
+  - No LLM, network, or persistent client archive. Each subject gets a separate in-memory ledger.
+  - The adapter handles explicit English requests, ignores marked-up messages, and quotes matching excerpts.
+  - This is an exposed development suite. The policy is not a general-purpose prompt-injection defense.

@@ -31,6 +31,7 @@ Status meanings:
 | 17 | TencentDB Agent Memory | `targets/tencentdb_agent_memory.yaml` | implemented | standalone gateway, auto-capture, L1 extraction, L0/L1 search, SQLite evidence inspection |
 | 18 | atmem | `targets/atmem.yaml` | implemented | embedded SQLite engine, deterministic extraction, recall, deletion, audit events |
 | 19 | Tree Ring Memory | `targets/tree_ring_memory.yaml` | implemented_store_harness | Rust CLI over isolated project `.tree-ring` storage, SQLite/FTS evidence inspection, recall, forget |
+| 20 | [AI-Memory-Book](https://github.com/Afloat16/AI-Memory-Book) | `targets/ai_memory_book.yaml` | implemented_store_harness | isolated PreferenceLedger, SQLite FTS5, explicit English write and delete rules |
 
 Additional harness targets:
 
