@@ -82,7 +82,7 @@ tree is needed. All evaluation runs are offline.
 ```bash
 book=$(mktemp -d)
 git -C "$book" init -q
-git -C "$book" fetch --depth=1 --filter=blob:none https://github.com/Afloat16/AI-Memory-Book.git 23cc46f55faa228ea8d5fca94ec7df01918e599e
+git -C "$book" fetch --depth=1 --filter=blob:none https://github.com/Afloat16/AI-Memory-Book.git aeb81a1e6021219d57b400f06710dee8f674cbd5
 git -C "$book" checkout FETCH_HEAD -- src/memory_book LICENSE
 export PYTHONPATH="$book/src" MEMORY_BOOK_TEXT_BACKEND=python
 python -m pytest -q tests/test_ai_memory_book_adapter.py
