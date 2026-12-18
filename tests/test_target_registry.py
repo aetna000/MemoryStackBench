@@ -23,6 +23,7 @@ EXPECTED_TARGETS = {
     "tencentdb_agent_memory.yaml",
     "atmem.yaml",
     "tree_ring_memory.yaml",
+    "ai_memory_book.yaml",
 }
 
 

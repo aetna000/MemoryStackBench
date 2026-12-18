@@ -32,7 +32,7 @@ The v0 repository is intentionally small:
 - a common `MemoryStackAdapter` interface
 - a runner that records transcripts, memory snapshots, checks, retrieval logs, and scorecards
 - a deterministic toy adapter so the harness can be tested without external services
-- manifests for the full initial 19-target memory stack registry
+- manifests for the 20-target memory stack registry
 - a static report generator for GitHub Pages
 
 ## Live Results
@@ -72,6 +72,32 @@ CrewAI 1.15.1 is pinned as an optional dependency, but on this macOS/Rosetta Pyt
 docker run --rm --env-file .env.local -v "$PWD:/work" -w /work python:3.12-slim \
   sh -lc 'python -m pip install -q --upgrade pip && python -m pip install -q -e ".[dev,crewai]" && python -m memorybench.cli run --target targets/crewai_memory.yaml --suite suites/seven_sins_v0_1 --out runs/crewai-memory-local'
 ```
+
+### Optional local AI-Memory-Book target
+
+From the repository root with the test dependencies installed, use Python 3.12
+with SQLite FTS5. Fetch the provider into a new directory. Only the source
+tree is needed. All evaluation runs are offline.
+
+```bash
+book=$(mktemp -d)
+git -C "$book" init -q
+git -C "$book" fetch --depth=1 --filter=blob:none https://github.com/Afloat16/AI-Memory-Book.git aeb81a1e6021219d57b400f06710dee8f674cbd5
+git -C "$book" checkout FETCH_HEAD -- src/memory_book LICENSE
+export PYTHONPATH="$book/src" MEMORY_BOOK_TEXT_BACKEND=python
+python -m pytest -q tests/test_ai_memory_book_adapter.py
+python -m memorybench.cli run --target targets/ai_memory_book.yaml --suite suites/seven_sins_v0_1 --out runs/ai-memory-book-local
+```
+
+This store harness uses a separate disposable PreferenceLedger for each
+subject. The adapter recognizes a small set of explicit English declarations
+and delete commands. Field deletion removes the current setting. ID deletion
+uses the ledger's live version check, so selecting a superseded record cannot
+erase its replacement. It skips marked-up input, quotes retrieved excerpts and
+abstains when no evidence is returned. This policy was developed on the public
+suite. It has no model, identity verification or general injection defense.
+The ledger chains operation metadata only. Run artifacts retain synthetic
+input even after deletion in the store.
 
 ## Current Results
 
@@ -182,6 +208,7 @@ The initial benchmark scope covers:
 17. TencentDB Agent Memory
 18. AtMem
 19. Tree Ring Memory
+20. AI-Memory-Book
 
 See [docs/target-registry.md](docs/target-registry.md) for manifests, implementation status, and source links.
 
